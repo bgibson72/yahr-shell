@@ -6,8 +6,8 @@ import "../../components"
 import "../.."
 
 // Collapsible strip of app launchers that live in the bar without permanently
-// eating space. A "TOOLS ^" label toggles a reveal of quick-launch icons
-// for apps that don't already have a dedicated bar icon elsewhere.
+// eating space. A tools icon and chevron toggle a reveal of quick-launch
+// icons for apps that don't already have a dedicated bar icon elsewhere.
 Item {
     id: drawer
     visible: Settings.showQuickLaunch
@@ -71,8 +71,8 @@ Item {
 
         PillGroup {
             horizontalPadding: 10
-            // Scale pill chrome + TOOLS label together so the background
-            // tracks the text instead of leaving a static capsule behind.
+            // Scale pill chrome and the tools icon together so the background
+            // tracks the glyphs instead of leaving a static capsule behind.
             scale: toggleMouse.pressed ? ThemeManager.barLabelPressScale : (toggleMouse.containsMouse ? ThemeManager.barLabelHoverScale : 1.0)
             Behavior on scale {
                 SpringAnimation { spring: ThemeManager.bounceSpring; damping: ThemeManager.bounceDamping; mass: ThemeManager.bounceMass }
@@ -80,20 +80,20 @@ Item {
 
             Item {
                 id: toggleBtn
-                implicitWidth: labelRow.implicitWidth + 4
+                implicitWidth: toggleRow.implicitWidth + 4
                 implicitHeight: 40
 
                 Row {
-                    id: labelRow
+                    id: toggleRow
                     anchors.centerIn: parent
                     spacing: 5
 
                     Text {
                         anchors.verticalCenter: parent.verticalCenter
-                        text: "TOOLS"
-                        font.family: ThemeManager.uiFont
-                        font.pixelSize: ThemeManager.fontSizeSmall
-                        font.weight: Font.DemiBold
+                        // nf-fae-tools
+                        text: "\ue20f"
+                        font.family: "Symbols Nerd Font"
+                        font.pixelSize: ThemeManager.fontSizeIconFA
                         color: ThemeManager.accentBlue
                     }
 
