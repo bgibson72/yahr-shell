@@ -105,6 +105,7 @@ CMD_LABEL_SUFFIXES = (
     ("take-screenshot.sh region --from-settings", ("Screenshot (region)", "Shell")),
     ("take-screenshot.sh output --from-settings", ("Screenshot (output)", "Shell")),
     ("toggle-gamemode.sh", ("Toggle Game Mode", "Shell")),
+    ("yahr-lock", ("Lock screen", "System")),
 )
 
 KEY_CANON = {

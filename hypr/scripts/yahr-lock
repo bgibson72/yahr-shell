@@ -1,0 +1,10 @@
+#!/bin/sh
+# Lock the screen. Theme apply writes ~/.config/yahr/hyprlock.conf when
+# ~/.config/hypr is the git checkout, so the generated file is not a local
+# change that blocks `git pull`. Fall back to hyprlock's default config.
+set -eu
+gen="${XDG_CONFIG_HOME:-$HOME/.config}/yahr/hyprlock.conf"
+if [ -f "$gen" ]; then
+    exec hyprlock --config "$gen" "$@"
+fi
+exec hyprlock "$@"

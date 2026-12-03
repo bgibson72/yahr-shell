@@ -93,6 +93,21 @@ class SyncHyprFromRepoTest(unittest.TestCase):
         self.assertEqual((self.live / "nvidia.lua").read_text(), "-- nvidia keep\n")
         self.assertIn("[Tt]hunar", (self.live / "rules.lua").read_text())
 
+    def test_force_symlink_keeps_hyprlock_out_of_the_checkout(self) -> None:
+        self.live.mkdir(parents=True)
+        (self.live / "hyprland.lua").write_text("stale hyprland\n")
+        (self.live / "hyprlock.conf").write_text("$ui = Manrope\n")
+        (self.repo_hypr / "hyprlock.conf").write_text("$ui = Inter\n")
+
+        msg = sync.force_symlink(self.repo_hypr)
+        self.assertEqual(msg, "RELINKED_SYMLINK")
+        self.assertEqual((self.repo_hypr / "hyprlock.conf").read_text(), "$ui = Inter\n")
+        self.assertEqual(
+            (self.home / ".config" / "yahr" / "hyprlock.conf").read_text(),
+            "$ui = Manrope\n",
+        )
+        self.assertEqual((self.live / "hyprlock.conf").read_text(), "$ui = Inter\n")
+
 
 if __name__ == "__main__":
     unittest.main()

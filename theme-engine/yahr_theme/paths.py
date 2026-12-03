@@ -128,7 +128,23 @@ def mako_config() -> Path:
 
 
 def hyprlock_conf() -> Path:
-    return hypr_dir() / "hyprlock.conf"
+    """Generated hyprlock config.
+
+    install.sh symlinks ``~/.config/hypr`` at the git checkout so a pull
+    updates Hyprland live. Writing ``hyprlock.conf`` through that symlink
+    dirties the clone, and the next ``git pull`` aborts. When the live file
+    is that tracked file, keep the generated config in
+    ``~/.config/yahr/hyprlock.conf``. ``hypr/scripts/yahr-lock`` passes it
+    to hyprlock.
+    """
+    live = hypr_dir() / "hyprlock.conf"
+    tracked = repo_root() / "hypr" / "hyprlock.conf"
+    try:
+        if tracked.is_file() and live.exists() and live.resolve() == tracked.resolve():
+            return yahr_config() / "hyprlock.conf"
+    except OSError:
+        pass
+    return live
 
 
 def gtk3_css() -> Path:

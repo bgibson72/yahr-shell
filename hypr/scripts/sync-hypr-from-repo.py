@@ -7,7 +7,9 @@ directory), pulled window rules never reach Hyprland — e.g. Thunar rename
 float fixes stay tiled until the stale copy is refreshed.
 
 Prefer re-symlinking the live tree to the clone (preserving theme.lua and
-nvidia.lua). Fall back to copying tracked config files into the live tree.
+nvidia.lua). A generated hyprlock.conf is kept in ~/.config/yahr so the
+symlink does not dirty the checkout. Fall back to copying tracked config
+files into the live tree.
 
 Exit codes:
   0  already in sync
@@ -125,7 +127,12 @@ def preserve_local_files(live: Path) -> dict[str, bytes]:
 def restore_local_files(target: Path, saved: dict[str, bytes]) -> None:
     for name, data in saved.items():
         dest = target / name
+        if name == "hyprlock.conf":
+            # force_symlink points ~/.config/hypr at the checkout. Putting the
+            # generated lock screen back there makes git pull abort.
+            dest = HOME / ".config" / "yahr" / "hyprlock.conf"
         try:
+            dest.parent.mkdir(parents=True, exist_ok=True)
             if dest.is_file() and dest.read_bytes() == data:
                 continue
             dest.write_bytes(data)
@@ -135,7 +142,10 @@ def restore_local_files(target: Path, saved: dict[str, bytes]) -> None:
 
 
 def force_symlink(repo_hypr: Path) -> str:
-    """Replace the live tree with a symlink; keep theme.lua / nvidia.lua."""
+    """Replace the live tree with a symlink; keep theme.lua / nvidia.lua.
+
+    hyprlock.conf is saved under ~/.config/yahr, not written into the clone.
+    """
     LIVE.parent.mkdir(parents=True, exist_ok=True)
     repo_hypr = repo_hypr.resolve()
     saved = preserve_local_files(LIVE)

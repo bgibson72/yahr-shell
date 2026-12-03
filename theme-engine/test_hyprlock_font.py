@@ -3,9 +3,12 @@
 
 from __future__ import annotations
 
+import os
+import tempfile
 import unittest
+from pathlib import Path
 
-from yahr_theme import apply, templates
+from yahr_theme import apply, paths, templates
 
 
 class HyprlockFontTests(unittest.TestCase):
@@ -36,6 +39,31 @@ class HyprlockFontTests(unittest.TestCase):
         self.assertIn("font_family = $ui", text)
         self.assertNotIn("ExtraBold", text)
         self.assertNotIn("$ui = Inter", text)
+
+    def test_hyprlock_path_leaves_checkout_when_symlinked(self) -> None:
+        tracked = paths.repo_root() / "hypr" / "hyprlock.conf"
+        self.assertTrue(tracked.is_file())
+        before = tracked.read_bytes()
+        old = os.environ.get("HOME")
+        try:
+            with tempfile.TemporaryDirectory() as tmp:
+                home = Path(tmp) / "home"
+                hypr = home / ".config" / "hypr"
+                hypr.mkdir(parents=True)
+                live = hypr / "hyprlock.conf"
+                live.symlink_to(tracked)
+                os.environ["HOME"] = str(home)
+                self.assertEqual(paths.hyprlock_conf(), home / ".config" / "yahr" / "hyprlock.conf")
+
+                live.unlink()
+                live.write_text("$ui = Inter\n")
+                self.assertEqual(paths.hyprlock_conf(), live)
+        finally:
+            if old is None:
+                os.environ.pop("HOME", None)
+            else:
+                os.environ["HOME"] = old
+        self.assertEqual(tracked.read_bytes(), before)
 
 
 if __name__ == "__main__":

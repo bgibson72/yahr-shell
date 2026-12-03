@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
-"""Rewrite ~/.config/hypr/hyprlock.conf from the current palette and Settings UI font.
+"""Rewrite the generated hyprlock.conf from the current palette and Settings UI font.
+
+Writes ~/.config/hypr/hyprlock.conf. When that file is the one in the git
+checkout, writes ~/.config/yahr/hyprlock.conf instead so a theme apply does
+not dirty the clone and block `git pull`.
 
 Resolves theme-engine the same way as yahr-theme-cli so a copied
 ~/.config/quickshell (parents[2] == ~/.config) still finds the package.
@@ -50,6 +54,35 @@ def load_json(path: Path) -> dict:
         return {}
 
 
+def writable_hyprlock(home: Path) -> Path:
+    """Where to patch hyprlock.conf without touching a tracked checkout file.
+
+    When ~/.config/hypr is a symlink into the clone, the live hyprlock.conf
+    is the git file. Font sync then copies it aside and patches the copy.
+    """
+    live = home / ".config/hypr/hyprlock.conf"
+    generated = home / ".config/yahr/hyprlock.conf"
+    tracked: Path | None = None
+    repo_root_file = home / ".config/yahr/repo-root"
+    if repo_root_file.is_file():
+        try:
+            root = Path(repo_root_file.read_text().strip()).expanduser()
+            candidate = (root / "hypr" / "hyprlock.conf").resolve()
+            if candidate.is_file():
+                tracked = candidate
+        except OSError:
+            tracked = None
+    try:
+        if tracked is not None and live.exists() and live.resolve() == tracked:
+            generated.parent.mkdir(parents=True, exist_ok=True)
+            if not generated.exists() and live.is_file():
+                generated.write_bytes(live.read_bytes())
+            return generated
+    except OSError:
+        pass
+    return live
+
+
 def patch_existing_conf(conf: Path, ui_font: str) -> bool:
     """Update $ui / $uiBold in an existing hyprlock.conf without regenerating.
 
@@ -86,7 +119,7 @@ def main() -> int:
     args = parser.parse_args()
 
     engine = find_theme_engine()
-    conf_fallback = HOME / ".config/hypr/hyprlock.conf"
+    conf_fallback = writable_hyprlock(HOME)
     settings = load_json(HOME / ".config/yahr/settings.json")
 
     if engine is not None:

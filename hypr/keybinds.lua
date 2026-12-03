@@ -28,7 +28,7 @@ hl.bind(MOD .. " + SHIFT + G", hl.dsp.exec_cmd(qs .. "/toggle-gamemode.sh"))
 hl.bind(MOD .. " + Print", hl.dsp.exec_cmd(qs .. "/take-screenshot.sh region --from-settings"))
 hl.bind("Print", hl.dsp.exec_cmd(qs .. "/take-screenshot.sh output --from-settings"))
 
-hl.bind(MOD .. " + L", hl.dsp.exec_cmd("hyprlock"))
+hl.bind(MOD .. " + L", hl.dsp.exec_cmd(os.getenv("HOME") .. "/.config/hypr/scripts/yahr-lock"))
 hl.bind(MOD .. " + Z", hl.dsp.exec_cmd(restart))
 hl.bind(MOD .. " + K", hl.dsp.exec_cmd(ipc .. " toggleKeybinds"))
 
