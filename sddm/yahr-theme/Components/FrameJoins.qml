@@ -1,4 +1,4 @@
-import QtQuick 2.15
+import QtQuick
 
 // Inverse-corner "ears" where the login plate meets the screen frame.
 // Parent so (0, 0) is joinR above/left of the chrome; size is content plus
