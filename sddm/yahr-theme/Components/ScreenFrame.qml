@@ -1,4 +1,4 @@
-import QtQuick 2.15
+import QtQuick
 
 // Picture-frame bezel with equal thickness on all four sides.
 // Kept for reference; Main.qml V4+ inlines this canvas so apply only copies Main.qml.

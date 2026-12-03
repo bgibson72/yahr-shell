@@ -1,12 +1,15 @@
-import QtQuick 2.15
-import QtQuick.Controls 2.15
+import QtQuick
+import QtQuick.Controls
 import Qt5Compat.GraphicalEffects
 import SddmComponents 2.0
 
-// YAHR_SDDM_MAIN_V=5 equal-frame + loader-panel
+// YAHR_SDDM_MAIN_V=6 equal-frame + loader-panel
 // Frame + joins are inlined so sddm-apply only needs to copy this one QML file.
-// V5: uniform radius only (per-corner props need Qt 6.7+) and no anchors/width
-// reset via undefined (those abort the greeter → embedded default theme).
+// Unversioned QtQuick import: `import QtQuick 2.15` hides Rectangle corner
+// radii, and the greeter aborts with
+//   "Rectangle.bottomLeftRadius" is not available in QtQuick 2.15.
+// SDDM then replaces this theme with the embedded default. Do not assign
+// anchors or width to undefined; that is also a load error.
 
 Rectangle {
     id: root
@@ -447,8 +450,12 @@ Rectangle {
             anchors.right: parent.right
             implicitHeight: dockColumn.implicitHeight + 40
             height: implicitHeight
-            // Uniform radius only — per-corner radius props need Qt 6.7+ and crash older greeters.
+            // Square bottom edge joins the Login tab; top corners stay rounded.
             radius: root.dockRadius
+            topLeftRadius: root.dockRadius
+            topRightRadius: root.dockRadius
+            bottomLeftRadius: 0
+            bottomRightRadius: 0
             color: root.dockColor
             border.width: root.useFrame ? 0 : 1
             border.color: Qt.rgba(root.themeColor.r, root.themeColor.g, root.themeColor.b, 0.22)
@@ -868,12 +875,13 @@ Rectangle {
                 ? Math.max(0, parent.width - 2 * root.joinR)
                 : Math.max(120, tabRow.implicitWidth + 36)
             height: root.tabHeight
-            // Flat when open so the plate joins cleanly; rounded when collapsed.
-            radius: {
-                if (!root.useFrame)
-                    return 18
-                return root.loginOpen ? 0 : root.dockRadius
-            }
+            // Bottom edge is square against the frame. Top corners round when
+            // collapsed and go flat when the plate is open so the two pieces join.
+            radius: root.useFrame ? root.dockRadius : 18
+            topLeftRadius: root.useFrame ? (root.loginOpen ? 0 : root.dockRadius) : 18
+            topRightRadius: root.useFrame ? (root.loginOpen ? 0 : root.dockRadius) : 18
+            bottomLeftRadius: root.useFrame ? 0 : 18
+            bottomRightRadius: root.useFrame ? 0 : 18
             color: tabMouse.containsMouse
                 ? Qt.rgba(root.themeColor.r, root.themeColor.g, root.themeColor.b, 0.22)
                 : root.dockColor
